@@ -88,13 +88,31 @@ export function RegistrationForm({ isModal = false }: { isModal?: boolean }) {
     e.preventDefault()
     setLoading(true)
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      // TODO: Thay thế SCRIPT_URL bằng URL của Web App sau khi Deploy trên Google Apps Script
+      const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbweq4kdWozpPh-w-aBczh7JEBoZ_PNl3eESVTwtRM1ZVlpSeI1oArZujXmodbj2f-6oLg/exec'
+
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors', // Sử dụng no-cors để gửi dữ liệu đi mà không bị chặn bởi CORS policy
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          hoten: formData.name,
+          sdt: formData.phone,
+          email: formData.email,
+          coso: formData.center,
+          khoahoc: formData.goal, // Khớp với key data.khoahoc trên App script
+        }),
+      })
+
       toast({
         title: "Đăng ký thành công!",
         description: "GNP sẽ liên hệ với bạn trong vòng 24h tới.",
       })
       setFormData({ name: '', phone: '', email: '', center: '', goal: '' })
     } catch (error) {
+      console.error('Error submitting form to Google Sheets:', error)
       toast({
         title: "Có lỗi xảy ra",
         description: "Vui lòng thử lại sau.",
@@ -144,41 +162,41 @@ export function RegistrationForm({ isModal = false }: { isModal?: boolean }) {
           className="w-full bg-slate-50 border border-slate-200 text-gray-900 placeholder:text-gray-500 rounded-md h-12 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:ring-orange-400 font-medium font-sans px-4"
         />
 
-    <Select value={formData.center} onValueChange={(value) => handleSelectChange('center', value)}>
-  <SelectTrigger className="w-full bg-slate-50 border border-slate-200 text-gray-900 h-11 sm:h-12 rounded-md focus:ring-2 focus:ring-offset-0 focus:ring-orange-400 font-medium font-sans px-4 text-xs sm:text-sm">
-    <SelectValue placeholder="Cơ sở muốn theo học" />
-  </SelectTrigger>
+        <Select value={formData.center} onValueChange={(value) => handleSelectChange('center', value)}>
+          <SelectTrigger className="w-full bg-slate-50 border border-slate-200 text-gray-900 h-11 sm:h-12 rounded-md focus:ring-2 focus:ring-offset-0 focus:ring-orange-400 font-medium font-sans px-4 text-xs sm:text-sm">
+            <SelectValue placeholder="Cơ sở muốn theo học" />
+          </SelectTrigger>
 
-  <SelectContent>
-    {centers.map((center) => (
-      <SelectItem
-        key={center}
-        value={center}
-        className="focus:bg-orange-100 focus:text-orange-600 data-[state=checked]:bg-orange-100 data-[state=checked]:text-orange-600"
-      >
-        {center}
-      </SelectItem>
-    ))}
-  </SelectContent>
-</Select>
+          <SelectContent>
+            {centers.map((center) => (
+              <SelectItem
+                key={center}
+                value={center}
+                className="focus:bg-orange-100 focus:text-orange-600 data-[state=checked]:bg-orange-100 data-[state=checked]:text-orange-600"
+              >
+                {center}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-       <Select value={formData.goal} onValueChange={(value) => handleSelectChange('goal', value)}>
-  <SelectTrigger className="w-full bg-slate-50 border border-slate-200 text-gray-900 h-11 sm:h-12 rounded-md focus:ring-2 focus:ring-offset-0 focus:ring-orange-400 font-medium font-sans px-4 text-left text-xs sm:text-sm">
-    <SelectValue placeholder="Các khóa học muốn đăng ký" />
-  </SelectTrigger>
+        <Select value={formData.goal} onValueChange={(value) => handleSelectChange('goal', value)}>
+          <SelectTrigger className="w-full bg-slate-50 border border-slate-200 text-gray-900 h-11 sm:h-12 rounded-md focus:ring-2 focus:ring-offset-0 focus:ring-orange-400 font-medium font-sans px-4 text-left text-xs sm:text-sm">
+            <SelectValue placeholder="Các khóa học muốn đăng ký" />
+          </SelectTrigger>
 
-  <SelectContent>
-    {coursesList.map((courseOption) => (
-      <SelectItem
-        key={courseOption}
-        value={courseOption}
-        className="focus:bg-orange-100 focus:text-orange-600 data-[state=checked]:bg-orange-100 data-[state=checked]:text-orange-600"
-      >
-        {courseOption}
-      </SelectItem>
-    ))}
-  </SelectContent>
-</Select>
+          <SelectContent>
+            {coursesList.map((courseOption) => (
+              <SelectItem
+                key={courseOption}
+                value={courseOption}
+                className="focus:bg-orange-100 focus:text-orange-600 data-[state=checked]:bg-orange-100 data-[state=checked]:text-orange-600"
+              >
+                {courseOption}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         <div className="pt-3">
           <Button
